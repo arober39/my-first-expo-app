@@ -15,6 +15,7 @@ import * as MediaLibrary from 'expo-media-library';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { captureRef } from 'react-native-view-shot';
 
+import { LDObserve } from '@launchdarkly/observability-react-native';
 
 const PlaceholderImage = require('@/assets/images/background-image.png');
 
@@ -33,10 +34,17 @@ export default function Index() {
       quality: 1,
     })
 
+    const start = Date.now();
+
+    const elapsed = Date.now() - start;
+    LDObserve.recordMetric({ name: "imagePicker.elapsedTimeMs", value: elapsed });
+
     if (!result.canceled) {
       setSelectedImage(result.assets[0].uri);
       setShowAppOptions(true);
+      // LDObserve.recordMetric({ name: "imagePicker.success", value: 1 });
     } else {
+      // LDObserve.recordMetric({ name: "imagePicker.canceled", value: 1 });
       alert('You did not select any image.')
     }
   }
