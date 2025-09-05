@@ -4,7 +4,7 @@ import { AutoEnvAttributes, ReactNativeLDClient } from '@launchdarkly/react-nati
 import { Observability } from '@launchdarkly/observability-react-native';
 
 const client = new ReactNativeLDClient(
-    'mob-135520e4-7258-4103-b402-69a7861b0308',
+    process.env.LD_MOBILE_KEY!,
     AutoEnvAttributes.Enabled,
     {
       plugins: [
