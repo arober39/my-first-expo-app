@@ -1,8 +1,9 @@
-import {useEffect, useState } from 'react';
-// import client from '@/Services/LaunchDarklyClient';
-import { AutoEnvAttributes, LDProvider, ReactNativeLDClient, LDOptions } from '@launchdarkly/react-native-client-sdk';
 import { Observability } from '@launchdarkly/observability-react-native';
+import { AutoEnvAttributes, LDOptions, LDProvider, ReactNativeLDClient } from '@launchdarkly/react-native-client-sdk';
 import { Stack } from "expo-router";
+import { useEffect, useState } from 'react';
+
+
 
 const options: LDOptions = {
   applicationInfo: {

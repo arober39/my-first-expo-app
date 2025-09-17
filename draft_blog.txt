@@ -1,0 +1,75 @@
+Getting Started with LaunchDarkly Observability in 5 Minutes (React Native + Expo)
+
+Time to complete: ~5 minutes
+
+1) What You’ll Add (0:15)
+- Single LaunchDarkly client with Observability plugin
+- A few LDObserve.recordMetric calls in key UI actions
+- Verify metrics appear in LaunchDarkly Analytics → Metrics
+
+2) Prerequisites (0:30)
+- LaunchDarkly Mobile SDK key ready
+- Expo React Native app running (iOS/Android/Web)
+- Installed packages:
+  - @launchdarkly/react-native-client-sdk
+  - @launchdarkly/observability-react-native
+
+3) Step 1 — Initialize the Client (1:00)
+- File: app/_layout.tsx
+- Do this:
+  - Create a single ReactNativeLDClient with your Mobile SDK key
+  - Enable applicationInfo and debug (optional)
+  - Add Observability plugin with serviceName/serviceVersion
+  - identify(userContext)
+  - Wrap app with LDProvider so children can access the client
+- Why: One client for the entire app ensures correct state, caching, and fewer network connections
+
+4) Step 2 — Record Your First Metric (1:00)
+- File: app/(tabs)/index.tsx
+- Import: LDObserve from @launchdarkly/observability-react-native
+- Add a simple metric on screen mount:
+  - Name: app.componentMounted
+  - Value: 1
+  - Attributes: platform, timestamp
+- Tip: Wrap LDObserve.recordMetric in try/catch to keep UI resilient if SDK isn’t ready
+
+5) Step 3 — Instrument Real User Actions (1:30)
+- Image Picker flow:
+  - Measure elapsed time: imagePicker.elapsedTimeMs
+  - Success outcome: imagePicker.success (attributes: imageWidth, imageHeight, elapsedTime)
+  - Cancel outcome: imagePicker.cancelled (attributes: elapsedTime)
+- Emoji modal:
+  - Opened: emojiPicker.opened (attributes: hasSelectedImage)
+  - Closed: emojiPicker.closed (attributes: hadSelectedEmoji)
+- Saving images:
+  - Native success: imageSave.success (attributes: platform, saveDuration, hasEmoji)
+  - Native error: imageSave.error (attributes: platform, error, saveDuration)
+  - Web success: imageSave.webSuccess (attributes: platform='web', saveDuration, hasEmoji)
+  - Web error: imageSave.webError (attributes: platform='web', error, saveDuration)
+- Tip: Start timers BEFORE async calls; compute durations AFTER completion
+
+6) Step 4 — Run and Verify (1:00)
+- Launch the app and exercise the flows:
+  - Open the screen (mount)
+  - Pick an image (success and cancel)
+  - Open/close the emoji modal
+  - Save an image (native or web)
+- In LaunchDarkly UI:
+  - Navigate to Analytics → Metrics
+  - Search for app.componentMounted, imagePicker.success, imageSave.success, etc.
+  - Filter by time range and environment (dev vs prod)
+
+7) Troubleshooting (0:45)
+- No metrics?
+  - Confirm the Mobile SDK key matches your LD environment
+  - Ensure Observability plugin is included in LDOptions.plugins
+  - Check device/simulator network connectivity
+  - Look for console logs around recordMetric calls
+  - Trigger app.componentMounted again and wait up to a couple minutes
+
+8) Next Steps (0:30)
+- Add a session helper to attach sessionId/appVersion/timestamp to every metric
+- Create dashboards and alerts in LaunchDarkly around your key flows
+- Correlate metrics with feature flags for experiment analysis
+
+That’s it. In five minutes, you have meaningful, queryable metrics flowing from your Expo app into LaunchDarkly Observability.
